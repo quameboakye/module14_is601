@@ -22,3 +22,7 @@ htmlcov/
 # Old virtual environments
 venv_old/
 **/venv_old/
+
+# Python 3.10 virtual environment
+venv310/
+**/venv310/
