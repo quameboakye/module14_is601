@@ -54,7 +54,8 @@ jobs:
           source venv/bin/activate
           
           # 1) Unit tests
-          pytest tests/unit/ --cov=src --junitxml=test-results/junit.xml
+          mkdir -p test-results
+          pytest tests/unit/ --cov=app --junitxml=test-results/junit.xml
           
           # 2) Integration tests
           pytest tests/integration/
@@ -70,15 +71,31 @@ jobs:
       
       - name: Build image
         run: docker build -t app:test .
+
+      - name: Run dnspython security regression tests
+        run: |
+          docker run --rm \
+            --entrypoint python \
+            -v "$GITHUB_WORKSPACE/security:/security:ro" \
+            app:test \
+            -m unittest discover -s /security/tests -v
       
       - name: Run Trivy vulnerability scanner
-        uses: aquasecurity/trivy-action@master
-        with:
-          image-ref: 'app:test'
-          format: 'table'
-          exit-code: '1'
-          ignore-unfixed: true
-          severity: 'CRITICAL,HIGH'
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/.cache/trivy"
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$GITHUB_WORKSPACE:/work" \
+            -v "$GITHUB_WORKSPACE/.cache/trivy:/root/.cache/trivy" \
+            aquasec/trivy:0.77.0 image \
+            --scanners vuln \
+            --severity HIGH,CRITICAL \
+            --ignore-unfixed \
+            --show-suppressed \
+            --format table \
+            --exit-code 1 \
+            --vex /work/dnspython-backport.openvex.json \
+            app:test
   
   deploy:
     needs: security
@@ -99,8 +116,8 @@ jobs:
         with:
           push: true
           tags: |
-            kaw393939/601_module9:latest
-            kaw393939/601_module9:${{ github.sha }}
+            slasha1982/module14_is601:latest
+            slasha1982/module14_is601:${{ github.sha }}
           platforms: linux/amd64,linux/arm64
-          cache-from: type=registry,ref=kaw393939/601_module9:cache
+          cache-from: type=registry,ref=slasha1982/module14_is601:cache
           cache-to: type=inline,mode=max

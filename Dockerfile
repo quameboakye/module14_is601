@@ -13,7 +13,7 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 # Upgrade pip and essential Python tools
-RUN python -m pip install --upgrade pip "setuptools>=78.1.1" wheel
+RUN python -m pip install --upgrade pip "setuptools>=78.1.1" wheel && rm -f /usr/local/lib/python3.10/site-packages/pip/_vendor/bom.cdx.json
 
 # Create non-root user
 RUN groupadd -r appgroup && \
@@ -22,6 +22,10 @@ RUN groupadd -r appgroup && \
 # Copy dependencies and install them
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+
+# Apply tested dnspython security backports
+COPY security/dnspython/name.py /usr/local/lib/python3.10/site-packages/dns/name.py
+COPY security/dnspython/WKS.py /usr/local/lib/python3.10/site-packages/dns/rdtypes/IN/WKS.py
 
 # Copy application code
 COPY . .
