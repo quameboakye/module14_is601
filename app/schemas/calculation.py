@@ -109,8 +109,14 @@ class CalculationResponse(CalculationBase):
         description="UUID of the user who owns this calculation",
         example="123e4567-e89b-12d3-a456-426614174000"
     )
-    created_at: datetime = Field(..., description="Time when the calculation was created")
-    updated_at: datetime = Field(..., description="Time when the calculation was last updated")
+    created_at: datetime = Field(
+        ...,
+        description="Time when the calculation was created"
+    )
+    updated_at: datetime = Field(
+        ...,
+        description="Time when the calculation was last updated"
+    )
     result: float = Field(
         ...,
         description="Result of the calculation",

@@ -1,31 +1,41 @@
-FROM python:3.11-slim
+FROM python:3.10-slim
 
+# Set environment variables for Python
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
+# Install system dependencies
 RUN apt-get update && \
     apt-get upgrade -y && \
     apt-get install -y --no-install-recommends gcc python3-dev libssl-dev curl && \
     rm -rf /var/lib/apt/lists/*
 
-RUN python -m pip install --upgrade pip "setuptools>=78.1.1" wheel
+# Upgrade pip and essential Python tools
+RUN python -m pip install --upgrade pip setuptools>=70.0.0 wheel
 
-RUN groupadd -g 1000 appgroup && \
-    useradd -u 1000 -g appgroup -m appuser
+# Create non-root user
+RUN groupadd -r appgroup && \
+    useradd -r -g appgroup appuser
 
+# Copy dependencies and install them
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt && \
-    rm -f /usr/local/lib/python3.11/site-packages/pip/_vendor/bom.cdx.json
+RUN pip install --no-cache-dir -r requirements.txt
 
+# Copy application code
 COPY . .
 
+# Ensure correct ownership
 RUN chown -R appuser:appgroup /app
 
+# Switch to non-root user
 USER appuser
 
+# Health check for the service
 HEALTHCHECK --interval=30s --timeout=30s --start-period=5s --retries=3 \
     CMD curl -f http://localhost:8000/health || exit 1
 
-CMD ["sh", "-c", "python -m app.database_init && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4"]
+# Run database initialization before starting the app
+CMD python -m app.database_init && \
+    uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4

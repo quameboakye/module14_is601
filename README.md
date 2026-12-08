@@ -1,458 +1,264 @@
-# Module 13: FastAPI Application, JWT Authentication, Testing and CI/CD
+# 📦 Project Setup
 
-## Project Overview
+---
 
-Module 13 implements a FastAPI application with user registration, JWT authentication, protected calculation endpoints, PostgreSQL database integration, Redis token management, frontend pages, automated testing, Docker containerization, security scanning, and continuous deployment.
+# 🧩 1. Install Homebrew (Mac Only)
 
-The application uses PostgreSQL for persistent data storage and Redis for JWT token blacklist functionality.
+> Skip this step if you're on Windows.
 
-## Repository
+Homebrew is a package manager for macOS.  
+You’ll use it to easily install Git, Python, Docker, etc.
 
-- **GitHub:** https://github.com/quameboakye/module13_is601
-- **Docker Hub:** https://hub.docker.com/r/slasha1982/module13_is601
-- **GitHub Actions:** https://github.com/quameboakye/module13_is601/actions/workflows/test.yml
+**Install Homebrew:**
 
-## Technology Stack
-
-- Python 3.11
-- FastAPI
-- SQLAlchemy 2
-- Pydantic
-- PostgreSQL 17
-- Redis 7
-- JWT authentication
-- Password hashing with bcrypt
-- Pytest and pytest-cov
-- Playwright
-- Docker and Docker Compose
-- Docker Buildx
-- GitHub Actions
-- Trivy vulnerability scanning
-- Docker Hub
-
-## Application Features
-
-- User registration and authentication.
-- JWT access-token and refresh-token functionality.
-- OAuth2 password authentication endpoint.
-- Redis-backed token blacklist functionality.
-- PostgreSQL database integration.
-- SQLAlchemy user and calculation models.
-- Pydantic request validation and response schemas.
-- Protected calculation endpoints.
-- Calculation creation, listing, retrieval, updating, and deletion.
-- Frontend pages for the application.
-- Unit, integration, and end-to-end tests.
-- Docker containerization.
-- Automated CI/CD with GitHub Actions.
-- Trivy container vulnerability scanning.
-- Automated Docker Hub image publishing.
-
-## Project Structure
-
-```text
-module13_is601/
-├── .github/
-│   └── workflows/
-│       └── test.yml
-├── app/
-│   ├── auth/
-│   │   ├── dependencies.py
-│   │   ├── jwt.py
-│   │   └── redis.py
-│   ├── core/
-│   │   └── config.py
-│   ├── models/
-│   │   ├── calculation.py
-│   │   └── user.py
-│   ├── operations/
-│   ├── schemas/
-│   │   ├── auth.py
-│   │   ├── base.py
-│   │   ├── calculation.py
-│   │   ├── token.py
-│   │   └── user.py
-│   ├── config.py
-│   ├── database.py
-│   ├── database_init.py
-│   └── main.py
-├── tests/
-│   ├── e2e/
-│   ├── integration/
-│   ├── unit/
-│   └── conftest.py
-├── Dockerfile
-├── docker-compose.yml
-├── .dockerignore
-├── requirements.txt
-├── pytest.ini
-├── README.md
-└── REFLECTION.md
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 ```
 
-## Prerequisites
+**Verify Homebrew:**
 
-Install:
+```bash
+brew --version
+```
 
-- Python 3.11
-- Git
-- Docker Engine
-- Docker Compose
+If you see a version number, you're good to go.
 
-Verify the installations:
+---
+
+# 🧩 2. Install and Configure Git
+
+## Install Git
+
+- **MacOS (using Homebrew)**
+
+```bash
+brew install git
+```
+
+- **Windows**
+
+Download and install [Git for Windows](https://git-scm.com/download/win).  
+Accept the default options during installation.
+
+**Verify Git:**
+
+```bash
+git --version
+```
+
+---
+
+## Configure Git Globals
+
+Set your name and email so Git tracks your commits properly:
+
+```bash
+git config --global user.name "Your Name"
+git config --global user.email "your_email@example.com"
+```
+
+Confirm the settings:
+
+```bash
+git config --list
+```
+
+---
+
+## Generate SSH Keys and Connect to GitHub
+
+> Only do this once per machine.
+
+1. Generate a new SSH key:
+
+```bash
+ssh-keygen -t ed25519 -C "your_email@example.com"
+```
+
+(Press Enter at all prompts.)
+
+2. Start the SSH agent:
+
+```bash
+eval "$(ssh-agent -s)"
+```
+
+3. Add the SSH private key to the agent:
+
+```bash
+ssh-add ~/.ssh/id_ed25519
+```
+
+4. Copy your SSH public key:
+
+- **Mac/Linux:**
+
+```bash
+cat ~/.ssh/id_ed25519.pub | pbcopy
+```
+
+- **Windows (Git Bash):**
+
+```bash
+cat ~/.ssh/id_ed25519.pub | clip
+```
+
+5. Add the key to your GitHub account:
+   - Go to [GitHub SSH Settings](https://github.com/settings/keys)
+   - Click **New SSH Key**, paste the key, save.
+
+6. Test the connection:
+
+```bash
+ssh -T git@github.com
+```
+
+You should see a success message.
+
+---
+
+# 🧩 3. Clone the Repository
+
+Now you can safely clone the course project:
+
+```bash
+git clone <repository-url>
+cd <repository-directory>
+```
+
+---
+
+# 🛠️ 4. Install Python 3.10+
+
+## Install Python
+
+- **MacOS (Homebrew)**
+
+```bash
+brew install python
+```
+
+- **Windows**
+
+Download and install [Python for Windows](https://www.python.org/downloads/).  
+✅ Make sure you **check the box** `Add Python to PATH` during setup.
+
+**Verify Python:**
 
 ```bash
 python3 --version
-git --version
-docker --version
-docker compose version
 ```
-
-## Clone the Repository
-
+or
 ```bash
-git clone https://github.com/quameboakye/module13_is601.git
-cd module13_is601
+python --version
 ```
 
-## Python Environment Setup
+---
 
-Create and activate a virtual environment:
+## Create and Activate a Virtual Environment
+
+(Optional but recommended)
 
 ```bash
 python3 -m venv venv
-source venv/bin/activate
+source venv/bin/activate   # Mac/Linux
+venv\Scripts\activate.bat  # Windows
 ```
 
-Install dependencies:
+### Install Required Packages
 
 ```bash
-python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-## Environment Configuration
+---
 
-The application uses environment-based configuration.
+# 🐳 5. (Optional) Docker Setup
 
-Important environment variables include:
+> Skip if Docker isn't used in this module.
 
-| Variable | Purpose |
-|---|---|
-| DATABASE_URL | PostgreSQL connection URL |
-| TEST_DATABASE_URL | Test database connection URL |
-| REDIS_URL | Redis connection URL |
-| JWT_SECRET_KEY | JWT access-token signing secret |
-| JWT_REFRESH_SECRET_KEY | JWT refresh-token signing secret |
-| ACCESS_TOKEN_EXPIRE_MINUTES | Access-token expiration |
-| REFRESH_TOKEN_EXPIRE_DAYS | Refresh-token expiration |
-| BCRYPT_ROUNDS | Password hashing cost |
+## Install Docker
 
-The Docker Compose configuration supplies development values for these variables.
+- [Install Docker Desktop for Mac](https://www.docker.com/products/docker-desktop/)
+- [Install Docker Desktop for Windows](https://www.docker.com/products/docker-desktop/)
 
-Do not use development credentials in production. Use strong, independently generated secrets and do not commit real credentials, `.env` files, or access tokens.
-
-## Running the Application with Docker Compose
-
-Build and start the application and its supporting services:
+## Build Docker Image
 
 ```bash
-docker compose up -d --build
+docker build -t <image-name> .
 ```
 
-The Compose configuration starts four services:
-
-| Service | Container | Host port |
-|---|---|---:|
-| FastAPI | module13-app | 8004 |
-| PostgreSQL 17 | module13-postgres | 5435 |
-| Redis 7 | module13-redis | 6380 |
-| pgAdmin | module13-pgadmin | 5051 |
-
-Open the application:
-
-- Frontend: http://localhost:8004/
-- Login: http://localhost:8004/login
-- Registration: http://localhost:8004/register
-- Dashboard: http://localhost:8004/dashboard
-- Swagger API documentation: http://localhost:8004/docs
-- OpenAPI specification: http://localhost:8004/openapi.json
-- Health endpoint: http://localhost:8004/health
-- pgAdmin: http://localhost:5051/
-
-Check running containers:
+## Run Docker Container
 
 ```bash
-docker compose ps
+docker run -it --rm <image-name>
 ```
 
-View application logs:
+---
+
+# 🚀 6. Running the Project
+
+- **Without Docker**:
 
 ```bash
-docker compose logs -f web
+python main.py
 ```
 
-Stop the services:
+(or update this if the main script is different.)
+
+- **With Docker**:
 
 ```bash
-docker compose down
+docker run -it --rm <image-name>
 ```
 
-## API Endpoints
+---
 
-### Frontend Pages
+# 📝 7. Submission Instructions
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/` | Application home page |
-| GET | `/login` | Login page |
-| GET | `/register` | Registration page |
-| GET | `/dashboard` | User dashboard |
-
-### Health
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/health` | Application health check |
-
-### Authentication
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| POST | `/auth/register` | Register a user |
-| POST | `/auth/login` | Authenticate a user and obtain access and refresh tokens |
-| POST | `/auth/token` | OAuth2 password-flow access token |
-
-### Calculations
-
-Calculation endpoints require an authenticated user.
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| POST | `/calculations` | Create a calculation |
-| GET | `/calculations` | List the authenticated user's calculations |
-| GET | `/calculations/{calc_id}` | Retrieve a calculation |
-| PUT | `/calculations/{calc_id}` | Update a calculation |
-| DELETE | `/calculations/{calc_id}` | Delete a calculation |
-
-The calculation endpoints associate records with the authenticated user and restrict access to that user's calculations.
-
-## Manual API Testing
-
-Open Swagger:
-
-http://localhost:8004/docs
-
-Suggested testing sequence:
-
-1. Register a user with `POST /auth/register`.
-2. Log in with `POST /auth/login`.
-3. Obtain an OAuth2 access token through `POST /auth/token` when using the Swagger Authorize flow.
-4. Authorize protected requests.
-5. Create a calculation using `POST /calculations`.
-6. List calculations using `GET /calculations`.
-7. Retrieve a calculation using `GET /calculations/{calc_id}`.
-8. Update a calculation using `PUT /calculations/{calc_id}`.
-9. Delete a calculation using `DELETE /calculations/{calc_id}`.
-10. Verify that unauthenticated requests and unauthorized access are rejected.
-
-## Running the Tests
-
-The project includes unit, integration, and end-to-end tests.
-
-Run the test suite inside the application container:
+After finishing your work:
 
 ```bash
-docker compose exec web python -m pytest -v
+git add .
+git commit -m "Complete Module X"
+git push origin main
 ```
 
-Run the suite including slow tests:
+Then submit the GitHub repository link as instructed.
 
-```bash
-docker compose exec web python -m pytest -v --run-slow
-```
+---
 
-The pytest configuration generates terminal and HTML coverage reports.
+# 🔥 Useful Commands Cheat Sheet
 
-The latest verified local test run produced:
+| Action                         | Command                                          |
+| ------------------------------- | ------------------------------------------------ |
+| Install Homebrew (Mac)          | `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"` |
+| Install Git                     | `brew install git` or Git for Windows installer |
+| Configure Git Global Username  | `git config --global user.name "Your Name"`      |
+| Configure Git Global Email     | `git config --global user.email "you@example.com"` |
+| Clone Repository                | `git clone <repo-url>`                          |
+| Create Virtual Environment     | `python3 -m venv venv`                           |
+| Activate Virtual Environment   | `source venv/bin/activate` / `venv\Scripts\activate.bat` |
+| Install Python Packages        | `pip install -r requirements.txt`               |
+| Build Docker Image              | `docker build -t <image-name> .`                |
+| Run Docker Container            | `docker run -it --rm <image-name>`               |
+| Push Code to GitHub             | `git add . && git commit -m "message" && git push` |
 
-- **100 tests collected**
-- **99 passed**
-- **1 skipped**
-- **66% total code coverage**
-- **0 failed tests**
+---
 
-The skipped test is a slow integration test that can be included with `--run-slow`.
+# 📋 Notes
 
-## Docker Image
+- Install **Homebrew** first on Mac.
+- Install and configure **Git** and **SSH** before cloning.
+- Use **Python 3.10+** and **virtual environments** for Python projects.
+- **Docker** is optional depending on the project.
 
-The application is built using the Python 3.11 slim base image.
+---
 
-The Dockerfile includes:
+# 📎 Quick Links
 
-- Application dependency installation.
-- Application source code.
-- A non-root application user.
-- Database initialization.
-- Uvicorn application server.
-- Container health check.
-
-Build the local image:
-
-```bash
-docker build -t module13_is601:test .
-```
-
-The application listens on port 8000 inside the container.
-
-## GitHub Actions CI/CD
-
-The workflow is located at:
-
-`.github/workflows/test.yml`
-
-It runs automatically when changes are pushed to `main` or when a pull request targets `main`.
-
-The pipeline contains three jobs.
-
-### 1. Test
-
-- Uses Python 3.11.
-- Starts PostgreSQL 17 and Redis 7 services.
-- Installs project dependencies.
-- Installs Playwright and Chromium.
-- Runs the automated test suite.
-- Generates test and coverage reports.
-- Uploads test reports as workflow artifacts.
-
-### 2. Security
-
-- Builds the Docker image.
-- Runs Trivy vulnerability scanning.
-- Checks for HIGH and CRITICAL vulnerabilities.
-- Fails the job when qualifying vulnerabilities are detected.
-
-The scan is configured to ignore unfixed vulnerabilities.
-
-### 3. Deploy
-
-- Runs after the test and security jobs succeed.
-- Publishes images for pushes to `main`.
-- Authenticates with Docker Hub using GitHub Actions secrets.
-- Builds and pushes multi-platform Docker images.
-
-The workflow publishes two image tags:
-
-```text
-slasha1982/module13_is601:latest
-slasha1982/module13_is601:<commit-sha>
-```
-
-Configure these GitHub Actions secrets:
-
-- `DOCKERHUB_USERNAME`
-- `DOCKERHUB_TOKEN`
-
-Never place Docker Hub credentials directly in the workflow or application source code.
-
-## Deployment Verification
-
-The latest GitHub Actions workflow completed successfully.
-
-The following pipeline stages passed:
-
-- Test.
-- Security.
-- Deploy.
-
-The successful workflow was triggered by commit:
-
-`4b3bc4accc43835ea9910070e5b7d131e0136465`
-
-The Docker Hub repository is:
-
-https://hub.docker.com/r/slasha1982/module13_is601
-
-The following tags were confirmed in Docker Hub:
-
-- `latest`
-- `4b3bc4accc43835ea9910070e5b7d131e0136465`
-
-The published image was independently pulled:
-
-```bash
-docker pull slasha1982/module13_is601:latest
-```
-
-It was then started in a separate container using the Module 13 Docker network:
-
-```bash
-docker run -d \
-  --name module13-dockerhub-test \
-  --network module13_network \
-  -p 8006:8000 \
-  -e DATABASE_URL="postgresql://postgres:postgres@db:5432/fastapi_db" \
-  -e REDIS_URL="redis://redis:6379/0" \
-  -e JWT_SECRET_KEY="module13-test-secret-key-at-least-32-characters" \
-  -e JWT_REFRESH_SECRET_KEY="module13-refresh-secret-key-at-least-32-chars" \
-  slasha1982/module13_is601:latest
-```
-
-The independent Docker Hub container passed these checks:
-
-| Verification | Result |
-|---|---|
-| Docker Hub image pull | Successful |
-| Container startup | Successful |
-| Container health check | Healthy |
-| `/health` endpoint | HTTP 200 |
-| Health response | `{"status":"ok"}` |
-
-The health endpoint was tested with:
-
-```bash
-curl -i http://localhost:8006/health
-```
-
-The published image returned HTTP 200 with the expected JSON response.
-
-## Security Considerations
-
-Before production use:
-
-- Generate strong, independent JWT secrets.
-- Use secure database credentials.
-- Store sensitive configuration in a secrets manager.
-- Use HTTPS for external application traffic.
-- Restrict database and Redis network access.
-- Monitor dependencies and container vulnerabilities.
-- Review authentication, authorization, and token expiration settings.
-- Replace development credentials before deployment.
-
-## Submission Checklist
-
-- [x] FastAPI application implemented.
-- [x] User registration and JWT authentication implemented.
-- [x] Access-token and refresh-token functionality.
-- [x] Redis-backed token blacklist functionality.
-- [x] PostgreSQL database integration.
-- [x] Protected calculation endpoints.
-- [x] Frontend pages implemented.
-- [x] Unit, integration, and end-to-end tests executed.
-- [x] Local Docker image built successfully.
-- [x] Local test suite completed with 99 passed and 1 skipped.
-- [x] GitHub Actions test job passed.
-- [x] GitHub Actions security job passed.
-- [x] GitHub Actions deployment job passed.
-- [x] Docker Hub image published.
-- [x] Docker Hub image pulled independently.
-- [x] Published image container reported healthy.
-- [x] Published image health endpoint returned HTTP 200.
-- [ ] Capture screenshots of the application and Swagger documentation.
-- [ ] Capture screenshots of GitHub Actions and Docker Hub publication.
-- [ ] Review REFLECTION.md.
-- [ ] Confirm all documentation matches the final assignment requirements.
-
-## Author
-
-GitHub repository owner: `quameboakye`
+- [Homebrew](https://brew.sh/)
+- [Git Downloads](https://git-scm.com/downloads)
+- [Python Downloads](https://www.python.org/downloads/)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+- [GitHub SSH Setup Guide](https://docs.github.com/en/authentication/connecting-to-github-with-ssh)

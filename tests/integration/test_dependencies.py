@@ -1,4 +1,3 @@
-
 import pytest
 from unittest.mock import patch
 from fastapi import HTTPException, status
@@ -8,6 +7,7 @@ from app.models.user import User
 from uuid import uuid4
 from datetime import datetime, timezone
 
+# Sample user data dictionaries for testing
 sample_user_data = {
     "id": uuid4(),
     "username": "testuser",
@@ -32,11 +32,13 @@ inactive_user_data = {
     "updated_at": datetime.now(timezone.utc)
 }
 
+# Fixture for mocking token verification
 @pytest.fixture
 def mock_verify_token():
     with patch.object(User, 'verify_token') as mock:
         yield mock
 
+# Test get_current_user with valid token and complete payload
 def test_get_current_user_valid_token_existing_user(mock_verify_token):
     mock_verify_token.return_value = sample_user_data
 
@@ -55,6 +57,7 @@ def test_get_current_user_valid_token_existing_user(mock_verify_token):
 
     mock_verify_token.assert_called_once_with("validtoken")
 
+# Test get_current_user with invalid token (returns None)
 def test_get_current_user_invalid_token(mock_verify_token):
     mock_verify_token.return_value = None
 
@@ -66,7 +69,9 @@ def test_get_current_user_invalid_token(mock_verify_token):
 
     mock_verify_token.assert_called_once_with("invalidtoken")
 
+# Test get_current_user with valid token but incomplete payload (simulate missing fields)
 def test_get_current_user_valid_token_incomplete_payload(mock_verify_token):
+    # Return an empty dict simulating missing required fields
     mock_verify_token.return_value = {}
 
     with pytest.raises(HTTPException) as exc_info:
@@ -77,6 +82,7 @@ def test_get_current_user_valid_token_incomplete_payload(mock_verify_token):
 
     mock_verify_token.assert_called_once_with("validtoken")
 
+# Test get_current_active_user with an active user
 def test_get_current_active_user_active(mock_verify_token):
     mock_verify_token.return_value = sample_user_data
 
@@ -86,6 +92,7 @@ def test_get_current_active_user_active(mock_verify_token):
     assert isinstance(active_user, UserResponse)
     assert active_user.is_active is True
 
+# Test get_current_active_user with an inactive user
 def test_get_current_active_user_inactive(mock_verify_token):
     mock_verify_token.return_value = inactive_user_data
 

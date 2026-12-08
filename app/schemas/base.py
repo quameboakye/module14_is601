@@ -1,5 +1,5 @@
-
 from pydantic import BaseModel, EmailStr, Field, ConfigDict, model_validator
+
 
 class UserBase(BaseModel):
     first_name: str = Field(max_length=50, example="John")
@@ -8,6 +8,7 @@ class UserBase(BaseModel):
     username: str = Field(min_length=3, max_length=50, example="johndoe")
 
     model_config = ConfigDict(from_attributes=True)
+
 
 class PasswordMixin(BaseModel):
     password: str = Field(
@@ -29,8 +30,10 @@ class PasswordMixin(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+
 class UserCreate(UserBase, PasswordMixin):
     pass
+
 
 class UserLogin(BaseModel):
     username: str = Field(min_length=3, max_length=50, example="johndoe")

@@ -30,6 +30,7 @@ async def lifespan(app: FastAPI):
     print("Tables created successfully!")
     yield
 
+
 app = FastAPI(
     title="Calculations API",
     description="API for managing calculations",
@@ -41,25 +42,41 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 
 templates = Jinja2Templates(directory="templates")
 
+
 @app.get("/", response_class=HTMLResponse, tags=["web"])
 def read_index(request: Request):
     return templates.TemplateResponse("index.html", {"request": request})
+
 
 @app.get("/login", response_class=HTMLResponse, tags=["web"])
 def login_page(request: Request):
     return templates.TemplateResponse("login.html", {"request": request})
 
+
 @app.get("/register", response_class=HTMLResponse, tags=["web"])
 def register_page(request: Request):
     return templates.TemplateResponse("register.html", {"request": request})
+
 
 @app.get("/dashboard", response_class=HTMLResponse, tags=["web"])
 def dashboard_page(request: Request):
     return templates.TemplateResponse("dashboard.html", {"request": request})
 
+
+@app.get("/dashboard/view/{calc_id}", response_class=HTMLResponse, tags=["web"])
+def view_calculation_page(request: Request, calc_id: str):
+    return templates.TemplateResponse("view_calculation.html", {"request": request, "calc_id": calc_id})
+
+
+@app.get("/dashboard/edit/{calc_id}", response_class=HTMLResponse, tags=["web"])
+def edit_calculation_page(request: Request, calc_id: str):
+    return templates.TemplateResponse("edit_calculation.html", {"request": request, "calc_id": calc_id})
+
+
 @app.get("/health", tags=["health"])
 def read_health():
     return {"status": "ok"}
+
 
 @app.post(
     "/auth/register",
@@ -77,6 +94,7 @@ def register(user_create: UserCreate, db: Session = Depends(get_db)):
     except ValueError as e:
         db.rollback()
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
 
 @app.post("/auth/login", response_model=TokenResponse, tags=["auth"])
 def login_json(user_login: UserLogin, db: Session = Depends(get_db)):
@@ -111,6 +129,7 @@ def login_json(user_login: UserLogin, db: Session = Depends(get_db)):
         is_verified=user.is_verified
     )
 
+
 @app.post("/auth/token", tags=["auth"])
 def login_form(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
     auth_result = User.authenticate(db, form_data.username, form_data.password)
@@ -126,6 +145,7 @@ def login_form(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = D
         "token_type": "bearer"
     }
 
+
 @app.post(
     "/calculations",
     response_model=CalculationResponse,
@@ -134,15 +154,9 @@ def login_form(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = D
 )
 def create_calculation(
     calculation_data: CalculationBase,
-    current_user = Depends(get_current_active_user),
+    current_user=Depends(get_current_active_user),
     db: Session = Depends(get_db)
 ):
-    """
-    Compute and persist a calculation.
-
-    The endpoint reads the calculation type and inputs from the request (ignoring any extra fields),
-    computes the result using the appropriate operation, and assigns the authenticated user's ID.
-    """
     try:
         new_calculation = Calculation.create(
             calculation_type=calculation_data.type,
@@ -163,43 +177,49 @@ def create_calculation(
             detail=str(e)
         )
 
+
 @app.get("/calculations", response_model=List[CalculationResponse], tags=["calculations"])
 def list_calculations(
-    current_user = Depends(get_current_active_user),
+    current_user=Depends(get_current_active_user),
     db: Session = Depends(get_db)
 ):
     calculations = db.query(Calculation).filter(Calculation.user_id == current_user.id).all()
     return calculations
 
+
 @app.get("/calculations/{calc_id}", response_model=CalculationResponse, tags=["calculations"])
 def get_calculation(
     calc_id: str,
-    current_user = Depends(get_current_active_user),
+    current_user=Depends(get_current_active_user),
     db: Session = Depends(get_db)
 ):
     try:
         calc_uuid = UUID(calc_id)
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid calculation id format.")
+
     calculation = db.query(Calculation).filter(
         Calculation.id == calc_uuid,
         Calculation.user_id == current_user.id
     ).first()
     if not calculation:
         raise HTTPException(status_code=404, detail="Calculation not found.")
+
     return calculation
+
 
 @app.put("/calculations/{calc_id}", response_model=CalculationResponse, tags=["calculations"])
 def update_calculation(
     calc_id: str,
     calculation_update: CalculationUpdate,
-    current_user = Depends(get_current_active_user),
+    current_user=Depends(get_current_active_user),
     db: Session = Depends(get_db)
 ):
     try:
         calc_uuid = UUID(calc_id)
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid calculation id format.")
+
     calculation = db.query(Calculation).filter(
         Calculation.id == calc_uuid,
         Calculation.user_id == current_user.id
@@ -210,30 +230,35 @@ def update_calculation(
     if calculation_update.inputs is not None:
         calculation.inputs = calculation_update.inputs
         calculation.result = calculation.get_result()
+
     calculation.updated_at = datetime.utcnow()
     db.commit()
     db.refresh(calculation)
     return calculation
 
+
 @app.delete("/calculations/{calc_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["calculations"])
 def delete_calculation(
     calc_id: str,
-    current_user = Depends(get_current_active_user),
+    current_user=Depends(get_current_active_user),
     db: Session = Depends(get_db)
 ):
     try:
         calc_uuid = UUID(calc_id)
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid calculation id format.")
+
     calculation = db.query(Calculation).filter(
         Calculation.id == calc_uuid,
         Calculation.user_id == current_user.id
     ).first()
     if not calculation:
         raise HTTPException(status_code=404, detail="Calculation not found.")
+
     db.delete(calculation)
     db.commit()
     return None
+
 
 if __name__ == "__main__":
     import uvicorn

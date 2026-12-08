@@ -1,4 +1,3 @@
-
 from sqlalchemy import create_engine
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
@@ -11,6 +10,7 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 Base = declarative_base()
 
+
 def get_db():
     db = SessionLocal()
     try:
@@ -18,8 +18,10 @@ def get_db():
     finally:
         db.close()
 
+
 def get_engine(database_url: str = SQLALCHEMY_DATABASE_URL):
     return create_engine(database_url)
+
 
 def get_sessionmaker(engine):
     return sessionmaker(autocommit=False, autoflush=False, bind=engine)

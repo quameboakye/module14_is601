@@ -1,4 +1,3 @@
-
 import uuid
 from datetime import datetime, timezone, timedelta
 from sqlalchemy import Column, String, Boolean, DateTime, or_
@@ -10,29 +9,78 @@ from app.models.calculation import Calculation
 
 settings = get_settings()
 
+
 def utcnow():
     return datetime.now(timezone.utc)
+
 
 class User(Base):
 
     __tablename__ = "users"
 
-    id = Column(PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, unique=True, index=True)
-    username = Column(String(50), unique=True, nullable=False, index=True)
-    email = Column(String, unique=True, nullable=False, index=True)
-    password = Column(String, nullable=False)
+    id = Column(
+        PG_UUID(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4,
+        unique=True,
+        index=True
+    )
+
+    username = Column(
+        String(50),
+        unique=True,
+        nullable=False,
+        index=True
+    )
+
+    email = Column(
+        String,
+        unique=True,
+        nullable=False,
+        index=True
+    )
+
+    password = Column(
+        String,
+        nullable=False
+    )
 
     first_name = Column(String(50), nullable=False)
     last_name = Column(String(50), nullable=False)
 
-    is_active = Column(Boolean, default=True)
-    is_verified = Column(Boolean, default=False)
+    is_active = Column(
+        Boolean,
+        default=True
+    )
 
-    created_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
-    updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
-    last_login = Column(DateTime(timezone=True), nullable=True)
+    is_verified = Column(
+        Boolean,
+        default=False
+    )
 
-    calculations = relationship("Calculation", back_populates="user", cascade="all, delete-orphan")
+    created_at = Column(
+        DateTime(timezone=True),
+        default=utcnow,
+        nullable=False
+    )
+
+    updated_at = Column(
+        DateTime(timezone=True),
+        default=utcnow,
+        onupdate=utcnow,
+        nullable=False
+    )
+
+    last_login = Column(
+        DateTime(timezone=True),
+        nullable=True
+    )
+
+    calculations = relationship(
+        "Calculation",
+        back_populates="user",
+        cascade="all, delete-orphan"
+    )
 
     def __init__(self, *args, **kwargs):
         if "hashed_password" in kwargs:
