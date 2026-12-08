@@ -1,5 +1,6 @@
 services:
   web:
+    container_name: module14_is601
     build: .
     ports:
       - "8000:8000"
