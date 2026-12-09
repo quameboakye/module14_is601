@@ -40,7 +40,22 @@ app = FastAPI(
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
-templates = Jinja2Templates(directory="templates")
+class CompatibleTemplates(Jinja2Templates):
+    def TemplateResponse(self, *args, **kwargs):
+        if args and isinstance(args[0], str):
+            name = args[0]
+            context = args[1] if len(args) > 1 else kwargs.pop("context", {})
+            request = context["request"]
+            return super().TemplateResponse(
+                request=request,
+                name=name,
+                context=context,
+                **kwargs
+            )
+        return super().TemplateResponse(*args, **kwargs)
+
+
+templates = CompatibleTemplates(directory="templates")
 
 
 @app.get("/", response_class=HTMLResponse, tags=["web"])
