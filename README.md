@@ -1,264 +1,599 @@
-# 📦 Project Setup
+# Module 14: FastAPI BREAD Calculations Application
+
+## Project Overview
+
+This project implements a FastAPI web application for managing calculations using the BREAD operations:
+
+- **Browse** – View available calculations.
+- **Read** – Retrieve an individual calculation.
+- **Edit** – Update an existing calculation.
+- **Add** – Create a new calculation.
+- **Delete** – Remove a calculation.
+
+The application includes user authentication, database integration, automated testing, Docker containerization, security scanning, and continuous integration and deployment (CI/CD).
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Programming Language | Python 3.10 |
+| Web Framework | FastAPI |
+| Database | PostgreSQL 17 |
+| ORM | SQLAlchemy 2 |
+| Data Validation | Pydantic |
+| Authentication | JWT |
+| Password Security | Passlib / bcrypt |
+| API Documentation | Swagger UI / OpenAPI |
+| Frontend | HTML, Jinja2, CSS |
+| Testing | Pytest |
+| End-to-End Testing | Playwright |
+| Containerization | Docker / Docker Compose |
+| Vulnerability Scanning | Trivy |
+| Security Exceptions | OpenVEX |
+| CI/CD | GitHub Actions |
+| Container Registry | Docker Hub |
 
 ---
 
-# 🧩 1. Install Homebrew (Mac Only)
+## 1. Project Repository
 
-> Skip this step if you're on Windows.
+**GitHub Repository:**
 
-Homebrew is a package manager for macOS.  
-You’ll use it to easily install Git, Python, Docker, etc.
+https://github.com/quameboakye/module14_is601
 
-**Install Homebrew:**
+**Docker Hub Repository:**
+
+https://hub.docker.com/r/slasha1982/module14_is601
+
+The project uses the `main` branch for development and deployment.
+
+Clone the repository:
 
 ```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+git clone git@github.com:quameboakye/module14_is601.git
+cd module14_is601
 ```
-
-**Verify Homebrew:**
-
-```bash
-brew --version
-```
-
-If you see a version number, you're good to go.
 
 ---
 
-# 🧩 2. Install and Configure Git
+## 2. Prerequisites
 
-## Install Git
+Install the following software before setting up the project:
 
-- **MacOS (using Homebrew)**
+- Git
+- Python 3.10
+- Docker Desktop
+- Docker Compose
 
-```bash
-brew install git
-```
+### Install Git
 
-- **Windows**
-
-Download and install [Git for Windows](https://git-scm.com/download/win).  
-Accept the default options during installation.
-
-**Verify Git:**
+Verify Git:
 
 ```bash
 git --version
 ```
 
----
+Git downloads:
 
-## Configure Git Globals
+https://git-scm.com/downloads
 
-Set your name and email so Git tracks your commits properly:
+### Install Python 3.10
 
-```bash
-git config --global user.name "Your Name"
-git config --global user.email "your_email@example.com"
-```
-
-Confirm the settings:
-
-```bash
-git config --list
-```
-
----
-
-## Generate SSH Keys and Connect to GitHub
-
-> Only do this once per machine.
-
-1. Generate a new SSH key:
-
-```bash
-ssh-keygen -t ed25519 -C "your_email@example.com"
-```
-
-(Press Enter at all prompts.)
-
-2. Start the SSH agent:
-
-```bash
-eval "$(ssh-agent -s)"
-```
-
-3. Add the SSH private key to the agent:
-
-```bash
-ssh-add ~/.ssh/id_ed25519
-```
-
-4. Copy your SSH public key:
-
-- **Mac/Linux:**
-
-```bash
-cat ~/.ssh/id_ed25519.pub | pbcopy
-```
-
-- **Windows (Git Bash):**
-
-```bash
-cat ~/.ssh/id_ed25519.pub | clip
-```
-
-5. Add the key to your GitHub account:
-   - Go to [GitHub SSH Settings](https://github.com/settings/keys)
-   - Click **New SSH Key**, paste the key, save.
-
-6. Test the connection:
-
-```bash
-ssh -T git@github.com
-```
-
-You should see a success message.
-
----
-
-# 🧩 3. Clone the Repository
-
-Now you can safely clone the course project:
-
-```bash
-git clone <repository-url>
-cd <repository-directory>
-```
-
----
-
-# 🛠️ 4. Install Python 3.10+
-
-## Install Python
-
-- **MacOS (Homebrew)**
-
-```bash
-brew install python
-```
-
-- **Windows**
-
-Download and install [Python for Windows](https://www.python.org/downloads/).  
-✅ Make sure you **check the box** `Add Python to PATH` during setup.
-
-**Verify Python:**
+Verify Python:
 
 ```bash
 python3 --version
 ```
-or
+
+Python downloads:
+
+https://www.python.org/downloads/
+
+### Install Docker Desktop
+
+Download Docker Desktop:
+
+https://www.docker.com/products/docker-desktop/
+
+Verify Docker:
+
 ```bash
-python --version
+docker --version
+docker compose version
 ```
+
+Make sure Docker Desktop is running before executing Docker commands.
 
 ---
 
-## Create and Activate a Virtual Environment
+## 3. Python Environment Setup
 
-(Optional but recommended)
+Python 3.10 is used for this project to maintain compatibility with the application's pinned dependencies.
+
+Create a virtual environment:
 
 ```bash
-python3 -m venv venv
-source venv/bin/activate   # Mac/Linux
-venv\Scripts\activate.bat  # Windows
+python3.10 -m venv venv310
 ```
 
-### Install Required Packages
+Activate it on Linux / macOS:
 
 ```bash
+source venv310/bin/activate
+```
+
+Install the required dependencies:
+
+```bash
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
----
+The `requirements.txt` file contains the project's pinned Python package versions.
 
-# 🐳 5. (Optional) Docker Setup
-
-> Skip if Docker isn't used in this module.
-
-## Install Docker
-
-- [Install Docker Desktop for Mac](https://www.docker.com/products/docker-desktop/)
-- [Install Docker Desktop for Windows](https://www.docker.com/products/docker-desktop/)
-
-## Build Docker Image
+To deactivate the environment:
 
 ```bash
-docker build -t <image-name> .
-```
-
-## Run Docker Container
-
-```bash
-docker run -it --rm <image-name>
+deactivate
 ```
 
 ---
 
-# 🚀 6. Running the Project
+## 4. Environment Configuration
 
-- **Without Docker**:
+The application uses environment variables for database connectivity and authentication configuration.
+
+The Docker Compose configuration provides development defaults for:
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | PostgreSQL application database connection |
+| `TEST_DATABASE_URL` | Test database connection |
+| `JWT_SECRET_KEY` | JWT access-token signing secret |
+| `JWT_REFRESH_SECRET_KEY` | JWT refresh-token signing secret |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | Access-token expiration |
+| `REFRESH_TOKEN_EXPIRE_DAYS` | Refresh-token expiration |
+| `BCRYPT_ROUNDS` | Password hashing work factor |
+
+The values in the Docker Compose file are development defaults. Replace default secrets with secure values for production deployments. Never commit production credentials or access tokens to GitHub.
+
+---
+
+## 5. Running the Application with Docker Compose
+
+Docker Compose starts the application and its supporting services.
+
+The project includes three services:
+
+| Service | Container | Port |
+|---|---|---|
+| FastAPI Application | `module14_is601` | 8000 |
+| PostgreSQL | PostgreSQL 17 | 5432 |
+| pgAdmin | pgAdmin | 5050 |
+
+### Build and start the services
+
+From the project root:
 
 ```bash
-python main.py
+docker compose up --build -d
 ```
 
-(or update this if the main script is different.)
-
-- **With Docker**:
+### Check running containers
 
 ```bash
-docker run -it --rm <image-name>
+docker compose ps
+```
+
+### View application logs
+
+```bash
+docker compose logs -f web
+```
+
+### Stop the services
+
+```bash
+docker compose down
+```
+
+To remove the containers and database volumes:
+
+```bash
+docker compose down -v
+```
+
+**Warning:** Removing volumes deletes the persisted PostgreSQL data.
+
+---
+
+## 6. Accessing the Application
+
+After starting Docker Compose, access the following services.
+
+| Service | URL |
+|---|---|
+| FastAPI Application | http://localhost:8000 |
+| Swagger API Documentation | http://localhost:8000/docs |
+| ReDoc API Documentation | http://localhost:8000/redoc |
+| Health Check | http://localhost:8000/health |
+| pgAdmin | http://localhost:5050 |
+
+### Health Check
+
+The application provides a health endpoint:
+
+```bash
+curl -i http://localhost:8000/health
+```
+
+A successful response returns HTTP 200 with a healthy application status.
+
+### API Documentation
+
+FastAPI automatically generates interactive API documentation.
+
+Open:
+
+http://localhost:8000/docs
+
+Swagger UI can be used to explore the API endpoints and submit requests.
+
+---
+
+## 7. Application Functionality
+
+### Authentication
+
+The application includes user authentication using JSON Web Tokens (JWT).
+
+Authentication functionality includes:
+
+- User registration.
+- User login.
+- Password hashing.
+- JWT-based authentication.
+- Protected application operations.
+
+### BREAD Calculations
+
+The calculations functionality supports:
+
+| Operation | Description |
+|---|---|
+| Browse | Retrieve a collection of calculations |
+| Read | Retrieve an individual calculation |
+| Edit | Update a calculation |
+| Add | Create a calculation |
+| Delete | Delete a calculation |
+
+The application uses PostgreSQL for persistent data storage and SQLAlchemy for database operations.
+
+---
+
+## 8. Running Tests
+
+The project uses Pytest for automated testing.
+
+### Activate the virtual environment
+
+```bash
+source venv310/bin/activate
+```
+
+### Run all tests
+
+```bash
+pytest
+```
+
+### Run unit tests
+
+```bash
+pytest tests/unit/
+```
+
+### Run integration tests
+
+```bash
+pytest tests/integration/
+```
+
+### Run end-to-end tests
+
+```bash
+pytest tests/e2e/
+```
+
+### Generate a coverage report
+
+```bash
+pytest --cov=app --cov-report=term-missing --cov-report=html
+```
+
+Open the HTML coverage report:
+
+```text
+htmlcov/index.html
+```
+
+The project also includes dedicated dnspython security regression tests, described in the Security section.
+
+---
+
+## 9. Security and Vulnerability Scanning
+
+Security is incorporated into the Docker build and CI/CD workflow.
+
+### Trivy Vulnerability Scanner
+
+Trivy scans the application Docker image for vulnerabilities.
+
+The CI/CD security stage uses:
+
+- HIGH and CRITICAL vulnerability severity levels.
+- `--ignore-unfixed` to exclude vulnerabilities without available fixes.
+- Exit code 1 when applicable vulnerabilities are detected.
+- OpenVEX to document the reviewed dnspython mitigations.
+
+### dnspython Security Backports
+
+The project retains its Python 3.10 environment and pinned dnspython 2.8.0 dependency.
+
+Two upstream security fixes have been backported and included in the Docker image:
+
+1. DNS compression pointer-chain length protection.
+2. WKS bitmap and service-number validation.
+
+The backported source files are located in:
+
+```text
+security/
+├── dnspython/
+│   ├── name.py
+│   └── WKS.py
+└── tests/
+    └── test_dnspython_backports.py
+```
+
+### Run Security Regression Tests
+
+The following command runs the security regression tests inside the built Docker image:
+
+```bash
+docker run --rm \
+  --entrypoint python \
+  -v "$PWD/security:/security:ro" \
+  module14_is601-web:latest \
+  -m unittest discover -s /security/tests -v
+```
+
+The regression tests verify:
+
+- Acceptance of a compression pointer chain within the permitted limit.
+- Rejection of an excessive compression pointer chain.
+- Rejection of oversized WKS bitmaps.
+- Rejection of invalid WKS service numbers.
+
+### OpenVEX
+
+The project includes:
+
+```text
+dnspython-backport.openvex.json
+```
+
+This file documents the reviewed dnspython vulnerabilities and the corresponding inline mitigations.
+
+The VEX information is supplied to Trivy during the security scan. The vulnerability threshold is not disabled or lowered.
+
+---
+
+## 10. Continuous Integration and Continuous Deployment
+
+GitHub Actions automates testing, security verification, and Docker Hub deployment.
+
+**Workflow file:**
+
+```text
+.github/workflows/test.yml
+```
+
+The workflow runs on pushes and pull requests targeting `main`.
+
+### CI/CD Pipeline
+
+The workflow contains three jobs.
+
+#### Job 1: Test
+
+- Runs on Ubuntu 24.04.
+- Sets up Python 3.10.
+- Installs project dependencies.
+- Installs Playwright.
+- Runs unit tests.
+- Runs integration tests.
+- Runs end-to-end tests.
+
+#### Job 2: Security
+
+- Runs after the Test job succeeds.
+- Builds the Docker image.
+- Executes dnspython security regression tests.
+- Runs Trivy vulnerability scanning.
+- Applies the project's OpenVEX document.
+
+#### Job 3: Deploy
+
+- Runs after the Security job succeeds.
+- Deploys from the `main` branch.
+- Authenticates with Docker Hub.
+- Builds and publishes a multi-platform Docker image.
+
+### Docker Hub Deployment
+
+The workflow publishes:
+
+```text
+slasha1982/module14_is601:latest
+slasha1982/module14_is601:<commit-sha>
+```
+
+The workflow uses GitHub repository secrets:
+
+| Secret | Purpose |
+|---|---|
+| `DOCKERHUB_USERNAME` | Docker Hub username |
+| `DOCKERHUB_TOKEN` | Docker Hub access token |
+
+Configure these under:
+
+GitHub Repository → Settings → Secrets and variables → Actions.
+
+### View CI/CD Results
+
+GitHub Actions:
+
+https://github.com/quameboakye/module14_is601/actions
+
+Docker Hub:
+
+https://hub.docker.com/r/slasha1982/module14_is601
+
+A successful pipeline requires all three jobs—Test, Security, and Deploy—to pass.
+
+---
+
+## 11. Project Structure
+
+The main project structure is:
+
+```text
+module14_is601/
+│
+├── .github/
+│   └── workflows/
+│       └── test.yml
+│
+├── app/
+│   ├── auth/
+│   ├── models/
+│   ├── schemas/
+│   ├── config.py
+│   ├── database.py
+│   ├── database_init.py
+│   └── main.py
+│
+├── docs/
+│
+├── security/
+│   ├── dnspython/
+│   │   ├── name.py
+│   │   └── WKS.py
+│   └── tests/
+│       └── test_dnspython_backports.py
+│
+├── templates/
+│
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   └── e2e/
+│
+├── Dockerfile
+├── docker-compose.yml
+├── dnspython-backport.openvex.json
+├── init-db.sh
+├── main.py
+├── pytest.ini
+├── requirements.txt
+├── README.md
+└── REFLECTION.md
 ```
 
 ---
 
-# 📝 7. Submission Instructions
+## 12. Git Workflow and Submission
 
-After finishing your work:
+Check the current Git status:
 
 ```bash
-git add .
-git commit -m "Complete Module X"
+git status
+```
+
+Stage project changes:
+
+```bash
+git add README.md
+```
+
+Commit the README update:
+
+```bash
+git commit -m "Update Module 14 project README"
+```
+
+Push to GitHub:
+
+```bash
 git push origin main
 ```
 
-Then submit the GitHub repository link as instructed.
+Verify the latest workflow:
+
+```bash
+gh run list --limit 5
+```
+
+GitHub repository:
+
+https://github.com/quameboakye/module14_is601
 
 ---
 
-# 🔥 Useful Commands Cheat Sheet
+## 13. Useful Commands Cheat Sheet
 
-| Action                         | Command                                          |
-| ------------------------------- | ------------------------------------------------ |
-| Install Homebrew (Mac)          | `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"` |
-| Install Git                     | `brew install git` or Git for Windows installer |
-| Configure Git Global Username  | `git config --global user.name "Your Name"`      |
-| Configure Git Global Email     | `git config --global user.email "you@example.com"` |
-| Clone Repository                | `git clone <repo-url>`                          |
-| Create Virtual Environment     | `python3 -m venv venv`                           |
-| Activate Virtual Environment   | `source venv/bin/activate` / `venv\Scripts\activate.bat` |
-| Install Python Packages        | `pip install -r requirements.txt`               |
-| Build Docker Image              | `docker build -t <image-name> .`                |
-| Run Docker Container            | `docker run -it --rm <image-name>`               |
-| Push Code to GitHub             | `git add . && git commit -m "message" && git push` |
-
----
-
-# 📋 Notes
-
-- Install **Homebrew** first on Mac.
-- Install and configure **Git** and **SSH** before cloning.
-- Use **Python 3.10+** and **virtual environments** for Python projects.
-- **Docker** is optional depending on the project.
+| Action | Command |
+|---|---|
+| Activate virtual environment | `source venv310/bin/activate` |
+| Install dependencies | `pip install -r requirements.txt` |
+| Run all tests | `pytest` |
+| Run unit tests | `pytest tests/unit/` |
+| Run integration tests | `pytest tests/integration/` |
+| Run E2E tests | `pytest tests/e2e/` |
+| Generate coverage | `pytest --cov=app --cov-report=html` |
+| Build Docker image | `docker build -t module14_is601-web:latest .` |
+| Start Docker Compose | `docker compose up --build -d` |
+| Check containers | `docker compose ps` |
+| View application logs | `docker compose logs -f web` |
+| Stop containers | `docker compose down` |
+| Check application health | `curl -i http://localhost:8000/health` |
+| View Git status | `git status` |
+| Push to GitHub | `git push origin main` |
+| View GitHub Actions | `gh run list --limit 5` |
 
 ---
 
-# 📎 Quick Links
+## 14. Important Notes
 
-- [Homebrew](https://brew.sh/)
-- [Git Downloads](https://git-scm.com/downloads)
+- Python 3.10 is the project's target Python version.
+- Install dependencies using the pinned `requirements.txt`.
+- Docker Desktop must be running before using Docker Compose.
+- PostgreSQL is started through Docker Compose.
+- Do not commit production secrets, passwords, or Docker Hub access tokens.
+- The security backports and OpenVEX document are part of the project's security implementation.
+- The GitHub Actions workflow must pass Test, Security, and Deploy before deployment is considered successful.
+
+---
+
+## 15. Quick Links
+
+- [GitHub Repository](https://github.com/quameboakye/module14_is601)
+- [GitHub Actions](https://github.com/quameboakye/module14_is601/actions)
+- [Docker Hub Repository](https://hub.docker.com/r/slasha1982/module14_is601)
+- [FastAPI Documentation](https://fastapi.tiangolo.com/)
 - [Python Downloads](https://www.python.org/downloads/)
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/)
-- [GitHub SSH Setup Guide](https://docs.github.com/en/authentication/connecting-to-github-with-ssh)
+- [Git Downloads](https://git-scm.com/downloads)
+- [Trivy Documentation](https://trivy.dev/)
+- [OpenVEX](https://openvex.dev/)
