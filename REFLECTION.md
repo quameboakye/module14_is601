@@ -80,6 +80,14 @@ I also used Trivy to scan the built image and reviewed the results to distinguis
 
 The final security workflow retained the HIGH and CRITICAL severity threshold rather than weakening the scan requirements.
 
+### Web Template and Registration Page Troubleshooting
+
+During application testing, I encountered a template-rendering error that caused the homepage to return an HTTP 500 response. After comparing the dependency versions with the Module 14 reference implementation, I aligned FastAPI to version 0.115.8 and explicitly pinned Starlette to version 0.45.3. These changes resolved the template-rendering issue, and the homepage subsequently returned HTTP 200. I verified that the health endpoint also returned HTTP 200.
+
+I also encountered a browser-access issue when opening the registration page. Chrome initially displayed a Not Found response, even though the registration route existed in the application. I checked the application routes, Docker container status, port mapping, and the page response using curl. The registration page returned HTTP 200 from the application. Opening the page in a fresh Chrome Incognito session resolved the browser access issue.
+
+This experience reinforced the importance of checking application routes, dependency compatibility, container configuration, and browser sessions separately when troubleshooting web application problems. It also demonstrated the value of comparing the implementation against the Module 14 reference before changing application code.
+
 ## 4. Testing and Deployment Experience
 
 Testing was an important part of confirming that the application worked as expected.
